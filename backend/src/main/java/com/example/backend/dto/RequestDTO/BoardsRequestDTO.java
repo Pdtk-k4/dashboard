@@ -8,6 +8,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class BoardsRequestDTO {
-    private Long workspaceId;
+    // private Long workspaceId;
     private String name;
 }

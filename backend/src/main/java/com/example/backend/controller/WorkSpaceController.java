@@ -9,6 +9,8 @@ import com.example.backend.dto.ResponseDTO.WorkSpacesResponseDTO;
 import com.example.backend.service.WorkSpacesService;
 import com.example.backend.util.SecurityUtil;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,6 +25,14 @@ public class WorkSpaceController {
 
     @Autowired
     private WorkSpacesService workSpacesService;
+
+    @GetMapping
+    public ResponseEntity<List<WorkSpacesResponseDTO>> getWorkspaceByUser() {
+        UserDetails userDetails = SecurityUtil.getUserDetails();
+        Long usersId = SecurityUtil.getUsersIdFromPrincipal(userDetails);
+        List<WorkSpacesResponseDTO> workSpaceList = workSpacesService.getWorkspaceByUser(usersId);
+        return ResponseEntity.ok(workSpaceList);
+    }
 
     @PostMapping
     public ResponseEntity<WorkSpacesResponseDTO> create(@RequestBody WorkspaceRequestDTO workSpacesDTO) {

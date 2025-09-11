@@ -1,6 +1,8 @@
 package com.example.backend.service.ipml;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -33,15 +35,28 @@ public class BoardsServiceImpl implements BoardsService {
     private PermissionsRepository permissionsRepository;
 
     @Override
-    public BoardsResponseDTO createBoard(Long usersId, BoardsRequestDTO boardsRequestDTO) {
-        System.out.println(boardsRequestDTO.getWorkspaceId());
-        if (!permissionsRepository.hasPermission(usersId, boardsRequestDTO.getWorkspaceId(), "CREATE_BOARD")) {
+    public List<BoardsResponseDTO> getBoardByWorkspace(Long workspaceId) {
+        WorkSpaces workSpaces = workSpacesRepository.findById(workspaceId)
+                .orElseThrow(() -> new ResourceNotFoundException("WorkSpace với ID " +
+                        workspaceId + " không tồn tại"));
+
+        List<Boards> boardsList = boardsRepository.findByWorkspacesId(workSpaces.getId());
+        if (boardsList.isEmpty()) {
+            throw new ResourceNotFoundException("Không có Board nào trong Workspace này");
+        }
+        return boardsMapper.toDtoList(boardsList);
+
+    }
+
+    @Override
+    public BoardsResponseDTO createBoard(Long usersId, Long workspaceId, BoardsRequestDTO boardsRequestDTO) {
+        if (!permissionsRepository.hasPermission(usersId, workspaceId, "CREATE_BOARD")) {
             throw new AccessDeniedException("Bạn không có quyền tạo board này");
         }
 
-        WorkSpaces workSpaces = workSpacesRepository.findById(boardsRequestDTO.getWorkspaceId())
+        WorkSpaces workSpaces = workSpacesRepository.findById(workspaceId)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "WorkSpace với ID " + boardsRequestDTO.getWorkspaceId() + " không tồn tại"));
+                        "WorkSpace với ID " + workspaceId + " không tồn tại"));
 
         Boards boards = Boards.builder()
                 .name(boardsRequestDTO.getName())
@@ -54,8 +69,9 @@ public class BoardsServiceImpl implements BoardsService {
     }
 
     @Override
-    public BoardsResponseDTO updateBoard(Long usersId, Long boardId, BoardsRequestDTO boardsRequestDTO) {
-        if (!permissionsRepository.hasPermission(usersId, boardsRequestDTO.getWorkspaceId(), "UPDATE_BOARD")) {
+    public BoardsResponseDTO updateBoard(Long usersId, Long boardId, Long workspaceId,
+            BoardsRequestDTO boardsRequestDTO) {
+        if (!permissionsRepository.hasPermission(usersId, workspaceId, "UPDATE_BOARD")) {
             throw new AccessDeniedException("Bạn không có quyền sửa board này");
         }
 
@@ -65,6 +81,17 @@ public class BoardsServiceImpl implements BoardsService {
         boardsRepository.save(boards);
         BoardsResponseDTO boardsResponseDTO = boardsMapper.toDto(boards);
         return boardsResponseDTO;
+    }
+
+    @Override
+    public void deleteBoard(Long usersId, Long boardId, Long workspaceId) {
+        if (!permissionsRepository.hasPermission(usersId, workspaceId, "DELETE_BOARD")) {
+            throw new AccessDeniedException("Bạn không có quyền xóa board này");
+        }
+
+        Boards boards = boardsRepository.findById(boardId)
+                .orElseThrow(() -> new ResourceNotFoundException("Boards với ID " + boardId + " không tồn tại"));
+        boardsRepository.delete(boards);
     }
 
 }

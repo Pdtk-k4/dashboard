@@ -1,10 +1,12 @@
 package com.example.backend.service.ipml;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.ResourceAccessException;
 
 import com.example.backend.dto.*;
 import com.example.backend.dto.RequestDTO.AcceptInvitationDTO;
@@ -43,6 +45,16 @@ public class WorkSpacesServiceImpl implements WorkSpacesService {
 
         @Autowired
         private PermissionsRepository permissionsRepository;
+
+        @Override
+        public List<WorkSpacesResponseDTO> getWorkspaceByUser(Long usersId) {
+                List<WorkSpaces> workSpacesList = workSpacesRepository.findByUsersId(usersId);
+                if (workSpacesList.isEmpty()) {
+                        throw new ResourceAccessException("Không có Workspace nào của UsersId: " + usersId);
+                }
+
+                return workSpacesMapper.toDtoList(workSpacesList);
+        }
 
         @Override
         public WorkSpacesResponseDTO createWorkspace(Long ownerId, WorkspaceRequestDTO workSpacesDTO) {
@@ -290,4 +302,5 @@ public class WorkSpacesServiceImpl implements WorkSpacesService {
                                                                 "Người dùng không tồn tại"));
                 workspaceMembersRepository.delete(workspaceMembers);
         }
+
 }

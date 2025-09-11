@@ -1,12 +1,15 @@
 package com.example.backend.service;
 
-import com.example.backend.dto.RequestDTO.AcceptInvitationDTO;
+import java.util.List;
+
 import com.example.backend.dto.RequestDTO.InvitationRequest;
 import com.example.backend.dto.RequestDTO.JoinRequestDTO;
 import com.example.backend.dto.RequestDTO.WorkspaceRequestDTO;
 import com.example.backend.dto.ResponseDTO.WorkSpacesResponseDTO;
 
 public interface WorkSpacesService {
+    List<WorkSpacesResponseDTO> getWorkspaceByUser(Long usersId);
+
     WorkSpacesResponseDTO createWorkspace(Long ownerId, WorkspaceRequestDTO workspaceRequestDTO);
 
     WorkSpacesResponseDTO updateWorkSpace(Long ownerId, Long workspaceId, WorkspaceRequestDTO workSpacesDTO);

@@ -1,5 +1,7 @@
 package com.example.backend.mapper;
 
+import java.util.List;
+
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -12,4 +14,6 @@ public interface WorkSpacesMapper {
     WorkSpacesResponseDTO toDto(WorkSpaces workSpaces);
 
     WorkSpaces toEntity(WorkSpacesResponseDTO workSpacesDTO);
+
+    List<WorkSpacesResponseDTO> toDtoList(List<WorkSpaces> workSpaces);
 }
